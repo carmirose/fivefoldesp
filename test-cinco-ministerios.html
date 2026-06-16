@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Test de los Cinco Ministerios</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css"/>
+<style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f5f0eb;color:#1c1009;min-height:100vh}
+  button{font-family:inherit;cursor:pointer}
+
+  /* Layout */
+  .screen{max-width:600px;margin:0 auto;padding:2rem 1.25rem 4rem}
+  .center{text-align:center}
+
+  /* Intro */
+  .badge{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid #e0d5c8;border-radius:20px;padding:5px 14px;font-size:12px;color:#7a6050;margin-bottom:1.25rem}
+  .title{font-size:26px;font-weight:600;margin-bottom:.75rem;line-height:1.2;color:#1c1009}
+  .verse{font-size:14px;color:#7a6050;line-height:1.7;margin-bottom:1.25rem;font-style:italic}
+  .instructions{font-size:13px;color:#7a6050;line-height:1.7;margin-bottom:1.75rem}
+  .ministry-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:2rem}
+  .ministry-pill{background:#fff;border:1px solid #e0d5c8;border-radius:10px;padding:10px 4px;text-align:center}
+  .ministry-pill i{font-size:20px;display:block;margin-bottom:4px}
+  .ministry-pill span{font-size:11px;color:#7a6050}
+  .note{font-size:12px;color:#a09080;margin-top:.75rem}
+
+  /* Buttons */
+  .btn{padding:9px 22px;border-radius:8px;border:1px solid #c8b8a8;background:#fff;color:#1c1009;font-size:14px;transition:background .15s,border-color .15s}
+  .btn:hover{background:#f0e8e0;border-color:#b0a090}
+  .btn:disabled{opacity:.35;cursor:not-allowed}
+  .btn-row{display:flex;justify-content:space-between;gap:12px;margin-top:1.5rem}
+
+  /* Progress */
+  .prog-labels{display:flex;justify-content:space-between;font-size:12px;color:#a09080;margin-bottom:5px}
+  .prog-track{background:#e0d5c8;border-radius:100px;height:5px;overflow:hidden;margin-bottom:1.5rem}
+  .prog-fill{height:100%;background:#6b4c35;border-radius:100px;transition:width .3s}
+
+  /* Question cards */
+  .q-card{background:#fff;border:1px solid #e0d5c8;border-radius:12px;padding:1rem 1.25rem;margin-bottom:12px}
+  .q-num{font-size:11px;color:#a09080;margin-bottom:6px}
+  .q-text{font-size:14px;line-height:1.65;margin-bottom:.85rem;color:#1c1009}
+  .rating-hints{display:flex;justify-content:space-between;font-size:11px;color:#a09080;margin-bottom:6px}
+  .rating-row{display:flex;gap:4px;flex-wrap:wrap}
+  .r-btn{width:34px;height:34px;border-radius:50%;border:1px solid #ddd;background:#fff;font-size:13px;color:#7a6050;transition:all .1s;display:flex;align-items:center;justify-content:center}
+  .r-btn:hover{border-color:#6b4c35;color:#6b4c35;background:#f5ede5}
+  .r-btn.sel{background:#2c1a0e;border-color:#2c1a0e;color:#fff;font-weight:500}
+  .page-note{text-align:center;font-size:12px;color:#a09080;margin-top:.75rem}
+
+  /* Results */
+  .results-title{font-size:20px;font-weight:600;margin-bottom:.5rem}
+  .results-sub{font-size:12px;color:#a09080;margin-bottom:.75rem}
+  .top-badges{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:1.75rem}
+  .top-badge{display:flex;align-items:center;gap:8px;border:2px solid;border-radius:10px;padding:8px 16px;background:#fff}
+  .top-badge span{font-weight:500;font-size:15px}
+  .top-badge small{font-size:13px;color:#888}
+  .score-card{background:#fff;border:1px solid #e0d5c8;border-radius:12px;padding:1rem 1.25rem;margin-bottom:10px}
+  .score-card.top{border-width:2px}
+  .score-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+  .score-name{display:flex;align-items:center;gap:8px;font-weight:500;font-size:15px}
+  .score-label{font-size:11px;color:#fff;border-radius:4px;padding:2px 8px}
+  .score-val{font-size:16px;font-weight:500}
+  .score-val small{font-size:12px;color:#a09080;font-weight:400}
+  .score-track{background:#f0e8e0;border-radius:100px;height:6px;overflow:hidden;margin-bottom:8px}
+  .score-fill{height:100%;border-radius:100px;transition:width .8s ease}
+  .score-desc{font-size:13px;color:#7a6050;line-height:1.5}
+  .reset-wrap{text-align:center;margin-top:1.5rem}
+</style>
+</head>
+<body>
+
+<div id="app"></div>
+
+<script>
+const cats = ["Pastor","Maestro","Evangelista","Profeta","Apóstol"];
+
+const qTexts = [
+  "Soy capaz de ayudar a otros a divertirse y relajarse. Soy bueno reuniendo a las personas.",
+  "Soy curioso acerca de muchas cosas y disfruto aprender cosas nuevas.",
+  "Creo que la iglesia necesita dedicar más tiempo a alcanzar a personas fuera de ella.",
+  "Tengo un don especial para ayudar a las personas a escuchar la voz de Dios por primera vez.",
+  "Me siento llamado a equipar, entrenar y guiar a otros hacia la madurez en el ministerio.",
+  "Realmente siento el dolor de las personas cuando están sufriendo. Debo involucrarme.",
+  "Puedo comunicar ideas complejas de formas que la gente pueda entender.",
+  "No me da pena contar mi historia a personas que nunca he conocido.",
+  "Cuando oro por otros, me distraigo fácilmente con pensamientos, palabras o imágenes aleatorias.",
+  "Puedo ver e identificar las fortalezas y dones de las personas y ayudarlas a encontrar su lugar y llamado.",
+  "Soy capaz de ayudar a las personas a resolver conflictos con otros.",
+  "Leo la Biblia casi todos los días. Leer es una de las formas más efectivas en que aprendo.",
+  "Puedo adaptarme a cualquier entorno. Me siento cómodo en casi cualquier lugar.",
+  "Frecuentemente tengo sueños y puedo ver escenarios en mi mente.",
+  "Cuando las personas tienen desafíos, veo claramente lo que necesitan hacer.",
+  "Soy muy bueno haciendo que las personas se sientan bienvenidas y aceptadas.",
+  "Si no entiendo algo, dedico tiempo para entenderlo.",
+  "Es muy importante para mí tener amigos que no son cristianos.",
+  "Me siento impulsado a ayudar a los necesitados, quebrantados y oprimidos. No puedo quedarme de brazos cruzados ante la injusticia.",
+  "A menudo ayudo a las personas a explorar ideas y metas para su vida. Les ayudo a alcanzar su potencial.",
+  "Aunque ambas son importantes, me siento más capaz de atender necesidades dentro de la iglesia que fuera de ella.",
+  "Creo firmemente que las personas no leen la Palabra lo suficiente.",
+  "Creo que Jesús volverá pronto, probablemente en mi tiempo de vida.",
+  "Soy capaz de percibir y entender el corazón de Dios para las personas cuando oro por ellas.",
+  "No me molesta romper las reglas. De hecho, me gusta. Creo que es mejor pedir perdón que pedir permiso.",
+  "Soy muy bueno con mis palabras. Raramente las personas malinterpretan lo que digo.",
+  "Me impulsa corregir a alguien si está compartiendo información incorrecta.",
+  "Si alguien logra algo, rápidamente se lo cuento a otros y lo celebro con ellos.",
+  "Creo que la vida no es un accidente. Creo que las personas pueden elegir su destino en Dios.",
+  "Los desafíos de otros se convierten en mi misión. Hago el camino de los demás parte del mío. Sus victorias son mis victorias.",
+  "Realmente tengo un corazón para quienes han tenido luchas y dificultades en la vida.",
+  "No tengo miedo de compartir con otros lo que he aprendido esta semana.",
+  "Me emociono cuando tengo la atención de las personas y me encanta compartir y hablar.",
+  "Frecuentemente tengo una corazonada sobre las cosas. Generalmente tengo razón en mis opiniones.",
+  "No endulzo nada. Puedo ofender a las personas con mi franqueza, pero la verdad brutal es mejor en mi opinión.",
+  "Soy una persona muy paciente. A veces las personas se aprovechan de mi paciencia.",
+  "Si no estoy seguro de algo en la vida, primero busco la respuesta en la Palabra.",
+  "Creo en la urgencia de la vida. Debemos hacer más ahora para cambiar el mundo.",
+  "Puedo distinguir entre las obras de Dios y las obras de Satanás.",
+  "Ayudo a las personas a aprender a vivir una vida como la mía y a evitar los errores que yo cometí.",
+  "El drama no es gran cosa porque nunca estoy involucrado en él. Frecuentemente ayudo a calmar el drama.",
+  "Cuando leo las Escrituras, puedo ver claramente mi aplicación personal de lo que necesito hacer.",
+  "Soy capaz de comunicar la bondad de Dios y por qué las personas necesitan a Jesús.",
+  "Cuando oro por alguien, no es raro que lloren.",
+  "Rápidamente reconozco si algo es una pérdida de tiempo y no me involucro.",
+];
+
+const questions = qTexts.map((text, i) => ({ id: i+1, text, cat: cats[i % 5] }));
+
+const M = {
+  Pastor:      { icon:"ti-heart",    color:"#D85A30", desc:"Cuida y protege al rebaño. Compasivo y siempre presente para las personas." },
+  Maestro:     { icon:"ti-book",     color:"#2E6BBF", desc:"Ama estudiar y enseñar la Palabra. Ayuda a otros a entender la verdad de Dios." },
+  Evangelista: { icon:"ti-world",    color:"#3D8B3D", desc:"Apasionado por alcanzar a los perdidos. Comparte las buenas nuevas con todos." },
+  Profeta:     { icon:"ti-eye",      color:"#7B5EA7", desc:"Oye la voz de Dios. Muy sensible al mundo espiritual y al corazón de Dios." },
+  Apóstol:     { icon:"ti-building", color:"#A0762A", desc:"Visionario y pionero. Establece y equipa para la obra del ministerio." },
+};
+
+const PER_PAGE = 5;
+const TOTAL_PAGES = 9;
+
+// State
+let answers = {};
+let step = "intro"; // intro | quiz | results
+let page = 1;
+
+function setAns(id, v) {
+  answers[id] = v;
+  render();
+}
+function goStep(s) { step = s; render(); }
+function goPage(p) { page = p; render(); }
+
+function getScores() {
+  return Object.fromEntries(cats.map(cat => [
+    cat, questions.filter(q => q.cat === cat).reduce((s, q) => s + (answers[q.id] || 0), 0)
+  ]));
+}
+
+function renderIntro() {
+  return `
+    <div class="screen center">
+      <div class="badge"><i class="ti ti-book"></i> Efesios 4:11</div>
+      <h1 class="title">Test de los cinco ministerios</h1>
+      <p class="verse">"Y él mismo constituyó a unos apóstoles, a otros profetas, a otros evangelistas, a otros pastores y maestros."</p>
+      <p class="instructions">
+        Califica cada afirmación del <strong>1 al 10</strong> según cuánto se aplica a ti.<br>
+        1 = No me aplica para nada &nbsp;·&nbsp; 10 = Me aplica completamente
+      </p>
+      <div class="ministry-grid">
+        ${cats.map(cat => `
+          <div class="ministry-pill">
+            <i class="ti ${M[cat].icon}" style="color:${M[cat].color}"></i>
+            <span>${cat}</span>
+          </div>
+        `).join('')}
+      </div>
+      <button class="btn" onclick="goStep('quiz')">
+        Comenzar el test &nbsp;<i class="ti ti-arrow-right" style="vertical-align:-2px"></i>
+      </button>
+      <p class="note">45 preguntas · aprox. 5 minutos · gratuito</p>
+    </div>`;
+}
+
+function renderQuiz() {
+  const pageQs = questions.slice((page-1)*PER_PAGE, page*PER_PAGE);
+  const pageOk = pageQs.every(q => answers[q.id] !== undefined);
+  const totalDone = Object.keys(answers).length;
+  const progress = Math.round(((page-1)/TOTAL_PAGES)*100);
+  const isLast = page === TOTAL_PAGES;
+
+  return `
+    <div class="screen">
+      <div class="prog-labels">
+        <span>Página ${page} de ${TOTAL_PAGES}</span>
+        <span>${totalDone}/45 respondidas</span>
+      </div>
+      <div class="prog-track"><div class="prog-fill" style="width:${progress}%"></div></div>
+
+      ${pageQs.map(q => `
+        <div class="q-card">
+          <p class="q-num">Pregunta ${q.id}</p>
+          <p class="q-text">${q.text}</p>
+          <div class="rating-hints"><span>No me aplica</span><span>Me aplica mucho</span></div>
+          <div class="rating-row">
+            ${[1,2,3,4,5,6,7,8,9,10].map(n => `
+              <button class="r-btn ${answers[q.id]===n?'sel':''}" onclick="setAns(${q.id},${n})">${n}</button>
+            `).join('')}
+          </div>
+        </div>
+      `).join('')}
+
+      <div class="btn-row">
+        <button class="btn" onclick="${page===1?"goStep('intro')":"goPage("+(page-1)+")"}">
+          <i class="ti ti-arrow-left" style="vertical-align:-2px"></i>&nbsp; Atrás
+        </button>
+        <button class="btn" ${pageOk?'':'disabled'} onclick="${isLast?"goStep('results')":"goPage("+(page+1)+")"}">
+          ${isLast ? 'Ver resultados &nbsp;<i class="ti ti-chart-bar" style="vertical-align:-2px"></i>' : 'Siguiente &nbsp;<i class="ti ti-arrow-right" style="vertical-align:-2px"></i>'}
+        </button>
+      </div>
+      ${!pageOk ? '<p class="page-note">Responde todas las preguntas de esta página para continuar.</p>' : ''}
+    </div>`;
+}
+
+function renderResults() {
+  const scores = getScores();
+  const ranked = Object.entries(scores).sort((a,b) => b[1]-a[1]);
+  const top1 = ranked[0][0], top2 = ranked[1][0];
+
+  return `
+    <div class="screen">
+      <div class="center" style="margin-bottom:1.5rem">
+        <p class="results-sub">Tus dos dones principales</p>
+        <p class="results-title">${top1} + ${top2}</p>
+        <div class="top-badges">
+          ${[[top1,0],[top2,1]].map(([name,ri]) => `
+            <div class="top-badge" style="border-color:${M[name].color}">
+              <i class="ti ${M[name].icon}" style="color:${M[name].color};font-size:18px"></i>
+              <span>${name}</span>
+              <small>${ranked[ri][1]}/90</small>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+
+      ${ranked.map(([name, score], i) => {
+        const m = M[name];
+        const pct = Math.round((score/90)*100);
+        const isTop = i < 2;
+        return `
+          <div class="score-card ${isTop?'top':''}" style="${isTop?'border-color:'+m.color:''}">
+            <div class="score-header">
+              <div class="score-name" style="color:${m.color}">
+                <i class="ti ${m.icon}"></i>
+                ${name}
+                ${isTop ? `<span class="score-label" style="background:${m.color}">${i===0?'★ Principal':'★ Secundario'}</span>` : ''}
+              </div>
+              <span class="score-val" style="color:${m.color}">${score}<small>/90</small></span>
+            </div>
+            <div class="score-track">
+              <div class="score-fill" style="width:${pct}%;background:${m.color}"></div>
+            </div>
+            <p class="score-desc">${m.desc}</p>
+          </div>`;
+      }).join('')}
+
+      <div class="reset-wrap">
+        <button class="btn" onclick="answers={};page=1;goStep('intro')">
+          <i class="ti ti-refresh" style="vertical-align:-2px"></i>&nbsp; Hacer el test de nuevo
+        </button>
+      </div>
+    </div>`;
+}
+
+function render() {
+  const app = document.getElementById('app');
+  if (step === 'intro') app.innerHTML = renderIntro();
+  else if (step === 'quiz') app.innerHTML = renderQuiz();
+  else app.innerHTML = renderResults();
+}
+
+render();
+</script>
+</body>
+</html>
